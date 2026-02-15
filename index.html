@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mangal u sester | Official Menu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+        body { font-family: 'Manrope', sans-serif; background-color: #050505; color: #fff; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        .vyshyvanka-bg {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.02' fill-rule='evenodd'%3E%3Cpath d='M30 0l5 5h-10l5-5zM5 25l5 5-5 5-5-5 5-5zm50 0l5 5-5 5-5-5 5-5zM30 55l5 5h-10l5-5z'/%3E%3Cpath d='M30 10l10 10-10 10-10-10 10-10zm0 30l10 10-10 10-10-10 10-10z'/%3E%3C/g%3E%3C/svg%3E");
+        }
+        .custom-scroll::-webkit-scrollbar { height: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+        .card-hover { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .card-hover:active { transform: scale(0.96); }
+        @keyframes modal-up { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .animate-modal { animation: modal-up 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+</head>
+<body class="vyshyvanka-bg">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const CATEGORIES = [
+            { id: 'main', ru: "Основные блюда", img: "https://images.unsplash.com/photo-1544025162-d76694265947?w=600" },
+            { id: 'soups', ru: "Супы", img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600" },
+            { id: 'dough', ru: "Вареники, пельмени", img: "https://images.unsplash.com/photo-1491833485080-7203894f482d?w=600" },
+            { id: 'salads', ru: "Салаты", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600" },
+            { id: 'snacks', ru: "Закуски", img: "https://images.unsplash.com/photo-1541529086526-db283c563270?w=600" },
+            { id: 'alcohol', ru: "Спиртное", img: "https://images.unsplash.com/photo-1569701881693-4c74058ad316?w=600" },
+            { id: 'beer', ru: "Пиво", img: "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=600" },
+            { id: 'wine', ru: "Вино", img: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=600" },
+            { id: 'drinks', ru: "Напитки", img: "https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=600" },
+            { id: 'pack', ru: "Упаковка", img: "https://images.unsplash.com/photo-1606149059549-6042addafc5a?w=600" }
+        ];
+
+        const FULL_MENU = [
+            // ОСНОВНЫЕ
+            { id: 1, cat: 'main', popular: true, name: "Картофель, свинина и грибы в тесте", price: 21, desc: "Время приготовления 40-60 минут. Новое и популярное!", img: "https://images.unsplash.com/photo-1608500218890-c4f90a969e6e?w=500" },
+            { id: 2, cat: 'main', name: "Котлета по-киевски + пюре + салат", price: 26, img: "https://images.unsplash.com/photo-1626012480392-f089608d4b30?w=500" },
+            { id: 3, cat: 'main', name: "Бефстроганов с гречкой и салатом", price: 22, img: "https://images.unsplash.com/photo-1534939561126-855b8675edd7?w=500" },
+            { id: 4, cat: 'main', name: "Бефстроганов с картофелем селянски", price: 22, img: "https://images.unsplash.com/photo-1518013391915-e4435940d203?w=500" },
+            { id: 5, cat: 'main', name: "Бефстроганов с пюре", price: 22, img: "https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?w=500" },
+            { id: 6, cat: 'main', name: "Голубцы со сметаной", price: 22, img: "https://images.unsplash.com/photo-1633468750202-60298a000497?w=500" },
+            { id: 7, cat: 'main', name: "Драники + салат + сметана", price: 15, img: "https://images.unsplash.com/photo-1600271886742-f5621045abd1?w=500" },
+            { id: 8, cat: 'main', name: "Перец фаршированый, сметана", price: 22, img: "https://images.unsplash.com/photo-1590664000354-2041739c9470?w=500" },
+            { id: 9, cat: 'main', name: "Куриная печень с пюре и салатом", price: 15, img: "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500" },
+            { id: 10, cat: 'main', name: "Рыбная котлета с пюре", price: 22, img: "https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=500" },
+            { id: 11, cat: 'main', name: "Куриная котлета с картошкой селянски", price: 22, img: "https://images.unsplash.com/photo-1632778149125-9658bd71465d?w=500" },
+
+            // СУПЫ
+            { id: 20, cat: 'soups', popular: true, name: "Борщ", price: 12, img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=500" },
+            { id: 21, cat: 'soups', name: "Солянка сборная", price: 18, img: "https://images.unsplash.com/photo-1594761053847-d5763959b48c?w=500" },
+            { id: 22, cat: 'soups', name: "Куриный суп с лапшой", price: 14, img: "https://images.unsplash.com/photo-1547592115-39d675685601?w=500" },
+            { id: 23, cat: 'soups', name: "Гороховый суп с ребрышками", price: 14, img: "https://images.unsplash.com/photo-1603050186987-0b5c00e16fb6?w=500" },
+
+            // ЗАКУСКИ
+            { id: 30, cat: 'snacks', name: "Сало нарезное", price: 19, img: "https://images.unsplash.com/photo-1624300627236-44703a496850?w=500" },
+            { id: 31, cat: 'snacks', name: "Сало перекрученое с чесноком", price: 12, img: "https://images.unsplash.com/photo-1541529086526-db283c563270?w=500" },
+            { id: 32, cat: 'snacks', name: "Холодец + горчица + хлеб", price: 15, img: "https://images.unsplash.com/photo-1593006526979-8f69f2eab4ce?w=500" },
+            { id: 33, cat: 'snacks', name: "Маринованные грибы опята", price: 17, img: "https://images.unsplash.com/photo-1600271886742-f5621045abd1?w=500" },
+            { id: 34, cat: 'snacks', name: "Селедка с картошкой", price: 17, img: "https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?w=500" },
+            { id: 35, cat: 'snacks', name: "Паштет из куриной печени", price: 17, img: "https://images.unsplash.com/photo-1626132646529-50033755107b?w=500" },
+            { id: 36, cat: 'snacks', name: "Сало Генеральское (100г)", price: 4.70, desc: "Цена за 100 грамм. Цельные куски по 950-1300 грамм.", img: "https://images.unsplash.com/photo-1624300627236-44703a496850?w=500" },
+
+            // ВАРЕНИКИ
+            { id: 40, cat: 'dough', name: "Пельмени", price: 16, img: "https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=500" },
+            { id: 41, cat: 'dough', name: "Вареники с картошкой и грибами", price: 16, img: "https://images.unsplash.com/photo-1626202133282-f41aa971059f?w=500" },
+            { id: 42, cat: 'dough', name: "Вареники с картошкой и сметаной", price: 12, img: "https://images.unsplash.com/photo-1626202133282-f41aa971059f?w=500" },
+            { id: 43, cat: 'dough', name: "Вареники с капустой", price: 12, img: "https://images.unsplash.com/photo-1599813958315-998bc1ee9049?w=500" },
+
+            // САЛАТЫ
+            { id: 50, cat: 'salads', name: "Оливье с говядиной", price: 14, img: "https://images.unsplash.com/photo-1604328698692-f76ea9498e76?w=500" },
+            { id: 51, cat: 'salads', name: "Шуба", price: 15, img: "https://images.unsplash.com/photo-1632778149125-9658bd71465d?w=500" },
+            { id: 52, cat: 'salads', name: "Мимоза", price: 12, img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" },
+            { id: 53, cat: 'salads', name: "Крабовый", price: 12, img: "https://images.unsplash.com/photo-1564834724105-918b73d1b9e0?w=500" },
+            { id: 54, cat: 'salads', name: "Огурцы помидоры, сметана", price: 8, img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500" },
+
+            // ПИВО
+            { id: 60, cat: 'beer', name: "Opillia Lager", price: 9, img: "https://images.unsplash.com/photo-1535958636474-b021ee887b13?w=500" },
+            { id: 61, cat: 'beer', name: "Warsteiner", price: 9, img: "https://images.unsplash.com/photo-1614316315266-9b09ff48f863?w=500" },
+            { id: 62, cat: 'beer', name: "Zedazeni разливное 0.4л", price: 5, img: "https://images.unsplash.com/photo-1575037614876-c3853d406b83?w=500" },
+            { id: 63, cat: 'beer', name: "White Sun разливное", price: 10, img: "https://images.unsplash.com/photo-1575037614876-c3853d406b83?w=500" },
+
+            // ВИНО
+            { id: 70, cat: 'wine', name: "Киндзмараули Челти", price: 40, img: "https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=500" },
+            { id: 71, cat: 'wine', name: "Хванчкара", price: 60, img: "https://images.unsplash.com/photo-1584916201218-f4242ceb4809?w=500" },
+            { id: 72, cat: 'wine', name: "Домашнее белое (бокал)", price: 5, img: "https://images.unsplash.com/photo-1559564484-e48b3e040ff4?w=500" },
+            { id: 73, cat: 'wine', name: "Глинтвейн", price: 8, img: "https://images.unsplash.com/photo-1543157145-f78c636d023d?w=500" },
+
+            // СПИРТНОЕ
+            { id: 80, cat: 'alcohol', name: "Настойка от сестер", price: 5, img: "https://images.unsplash.com/photo-1569701881693-4c74058ad316?w=500" },
+            { id: 81, cat: 'alcohol', name: "Водка Finlandia 0.50ml", price: 6, img: "https://images.unsplash.com/photo-1614315584646-6017b203c9eb?w=500" },
+
+            // НАПИТКИ
+            { id: 90, cat: 'drinks', name: "Kvass Bread Dark 1L", price: 12, img: "https://images.unsplash.com/photo-1613478223719-2ab80260f423?w=500" },
+            { id: 91, cat: 'drinks', name: "Компот", price: 4, img: "https://images.unsplash.com/photo-1562953530-bc7695c44c70?w=500" },
+            { id: 92, cat: 'drinks', name: "Кофе по-турецки", price: 5, img: "https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500" },
+
+            // УПАКОВКА
+            { id: 100, cat: 'pack', name: "Упаковка с собой", price: 3, img: "https://images.unsplash.com/photo-1606149059549-6042addafc5a?w=500" }
+        ];
+
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => { lucide.createIcons(); }, []);
+            return <i data-lucide={name} className={className} style={{ width: size, height: size }}></i>;
+        };
+
+        const App = () => {
+            const [view, setView] = useState('home');
+            const [activeCat, setActiveCat] = useState(null);
+            const [selectedProduct, setSelectedProduct] = useState(null);
+
+            const filteredItems = useMemo(() => FULL_MENU.filter(i => i.cat === activeCat), [activeCat]);
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen relative flex flex-col pb-10">
+                    
+                    {/* TOP BAR */}
+                    <div className="bg-black/40 backdrop-blur-md text-white/80 px-6 py-3 flex justify-between items-center text-[9px] font-black tracking-[0.2em] uppercase sticky top-0 z-40 border-b border-white/5">
+                        <div className="flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]"></span>
+                            Working 10:00 - 23:00
+                        </div>
+                        <div className="flex gap-4">
+                           <a href="https://www.instagram.com/u_sester_mangal_batumi/" target="_blank" rel="noopener noreferrer" className="active:scale-90 transition-transform">
+        <Icon name="instagram" size={14}/>
+    </a>
+    
+    {/* Ссылка на Google Maps или Яндекс Карты */}
+    <a href="https://maps.app.goo.gl/8RodXegJFgpGDvwY7" target="_blank" rel="noopener noreferrer" className="active:scale-90 transition-transform">
+        <Icon name="map-pin" size={14}/>
+    </a>
+                        </div>
+                    </div>
+
+                    {/* HEADER */}
+                    <header className={`p-8 pt-6 transition-all duration-500 ${selectedProduct ? 'blur-md' : ''}`}>
+                        <div onClick={() => setView('home')} className="cursor-pointer text-center group">
+                            <h1 className="text-4xl font-black italic tracking-tighter leading-none text-white">MANGAL</h1>
+                            <p className="text-[10px] tracking-[0.5em] text-white/40 font-bold uppercase mt-1">u sester</p>
+                        </div>
+                    </header>
+
+                    {/* MAIN */}
+                    <main className={`px-4 flex-1 transition-all duration-500 ${selectedProduct ? 'blur-md' : ''}`}>
+                        {view === 'home' ? (
+                            <div className="space-y-10">
+                                {/* BESTSELLERS */}
+                                <section>
+                                    <h2 className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] mb-4 ml-4">Новое и популярное</h2>
+                                    <div className="flex gap-4 overflow-x-auto custom-scroll pb-4 px-2">
+                                        {FULL_MENU.filter(i => i.popular).map(item => (
+                                            <div key={item.id} onClick={() => setSelectedProduct(item)} className="min-w-[240px] bg-[#111] border border-white/10 rounded-[2.5rem] overflow-hidden card-hover">
+                                                <div className="h-32 overflow-hidden"><img src={item.img} className="w-full h-full object-cover opacity-80" /></div>
+                                                <div className="p-5 flex justify-between items-center">
+                                                    <h3 className="text-xs font-bold text-white/90 w-2/3">{item.name}</h3>
+                                                    <span className="text-lg font-black">{item.price}₾</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+
+                                {/* CATEGORIES GRID */}
+                                <section className="grid grid-cols-1 gap-4">
+                                    {CATEGORIES.map(cat => (
+                                        <div key={cat.id} onClick={() => { setActiveCat(cat.id); setView('category'); window.scrollTo(0,0); }} className="group relative h-40 rounded-[2.5rem] overflow-hidden border border-white/5 card-hover bg-[#111]">
+                                            <img src={cat.img} className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:scale-110 transition-transform duration-700" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
+                                            <h2 className="absolute bottom-6 left-8 text-2xl font-black uppercase italic tracking-tighter">{cat.ru}</h2>
+                                        </div>
+                                    ))}
+                                </section>
+                            </div>
+                        ) : (
+                            /* CATEGORY LIST */
+                            <div className="animate-in slide-in-from-right duration-300">
+                                <button onClick={() => setView('home')} className="mb-6 flex items-center gap-2 text-white/40 font-black text-[10px] uppercase tracking-[0.2em] ml-2"><Icon name="chevron-left" size={14}/> Назад</button>
+                                <div className="grid grid-cols-1 gap-4">
+                                    {filteredItems.map(item => (
+                                        <div key={item.id} onClick={() => setSelectedProduct(item)} className="bg-[#111] rounded-[2rem] p-4 flex gap-4 border border-white/5 card-hover">
+                                            <div className="w-24 h-24 rounded-2xl overflow-hidden bg-black flex-shrink-0"><img src={item.img} className="w-full h-full object-cover" /></div>
+                                            <div className="flex flex-col justify-between py-1 flex-1">
+                                                <h3 className="font-bold text-sm text-white/90">{item.name}</h3>
+                                                <span className="text-lg font-black">{item.price}₾</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* PRODUCT MODAL */}
+                    {selectedProduct && (
+                        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-xl flex items-end">
+                            <div className="w-full bg-[#0a0a0a] rounded-t-[3.5rem] p-2 animate-modal border-t border-white/10">
+                                <div className="relative rounded-[3rem] overflow-hidden bg-[#111]">
+                                    <div className="h-[45vh] w-full relative">
+                                        <img src={selectedProduct.img} className="w-full h-full object-cover opacity-90" />
+                                        <button onClick={() => setSelectedProduct(null)} className="absolute top-6 right-6 w-12 h-12 bg-black/40 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20"><Icon name="x" size={24} /></button>
+                                    </div>
+                                    <div className="p-8 pb-12">
+                                        <h2 className="text-3xl font-black uppercase italic mb-4">{selectedProduct.name}</h2>
+                                        <p className="text-white/50 text-sm mb-10">{selectedProduct.desc || "Приготовлено из свежих продуктов по традиционному рецепту."}</p>
+                                        <div className="flex justify-between items-center bg-white text-black h-16 rounded-[2rem] px-8 font-black uppercase tracking-widest text-sm shadow-2xl">
+                                            <span>Price</span>
+                                            <span>{selectedProduct.price}₾</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <footer className="p-12 text-center opacity-30 text-[9px] font-black uppercase tracking-[0.5em]">Mangal u sester • Batumi</footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
